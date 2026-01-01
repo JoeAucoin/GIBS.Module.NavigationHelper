@@ -1,0 +1,84 @@
+@namespace GIBS.Module.NavigationHelper
+@inherits ModuleBase
+@inject ISettingService SettingService
+@inject IStringLocalizer<Settings> Localizer
+@inject IPageService PageService
+
+<div class="container">
+
+    <div class="row mb-1 align-items-center">
+        <Label Class="col-sm-3" For="title" HelpText="Enter sentToUser Name" ResourceKey="Title" ResourceType="@resourceType">Title: </Label>
+        <div class="col-sm-9">
+            <input id="title" class="form-control" @bind="@_title" required />
+        </div>
+    </div>
+
+    <div class="row mb-1 align-items-center">
+        <Label Class="col-sm-3" For="parent" HelpText="Select the parent for the page in the site hierarchy" ResourceKey="Parent">Parent: </Label>
+        <div class="col-sm-9">
+            <select id="parent" class="form-select" @bind="@_parentid" required>
+                <option value="-1">&lt;@Localizer["SiteRoot"]&gt;</option>
+                @if (_pages != null)
+                {
+                    foreach (var page in _pages.Where(item => !item.IsDeleted))
+                    {
+                        <option value="@(page.PageId)">@(new string('-', page.Level * 2))@(page.Name)</option>
+                    }
+                }
+            </select>
+        </div>
+    </div>
+
+
+
+
+</div>
+
+@code {
+    private string resourceType = "GIBS.Module.NavigationHelper.Settings, GIBS.Module.NavigationHelper.Client.Oqtane"; // for localization
+    public override string Title => "NavigationHelper Settings";
+
+   
+    private string _parentid = "-1";
+    private string _title;
+    private List<Page> _pages;
+    
+  //  protected Page _parent = null;
+  //  private int _childid = -1;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _pages = await PageService.GetPagesAsync(PageState.Site.SiteId);
+
+
+            Dictionary<string, string> settings = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
+           
+            _parentid = SettingService.GetSetting(settings, "ParentId", "-1");
+            _title = SettingService.GetSetting(settings, "Title", string.Empty);
+        }
+        catch (Exception ex)
+        {
+            AddModuleMessage(ex.Message, MessageType.Error);
+        }
+    }
+
+    public async Task UpdateSettings()
+    {
+        try
+        {
+            Dictionary<string, string> settings = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
+           
+            SettingService.SetSetting(settings, "ParentId", _parentid);
+            SettingService.SetSetting(settings, "Title", _title);
+            await SettingService.UpdateModuleSettingsAsync(settings, ModuleState.ModuleId);
+        }
+        catch (Exception ex)
+        {
+            AddModuleMessage(ex.Message, MessageType.Error);
+        }
+    }
+
+
+}
