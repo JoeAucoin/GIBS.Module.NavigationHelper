@@ -28,6 +28,13 @@
             </select>
         </div>
     </div>
+    
+    <div class="row mb-1 align-items-center">
+        <Label Class="col-sm-3" For="numberPerPage" HelpText="Enter the number of items to display per page" ResourceKey="NumberPerPage">Number Per Page: </Label>
+        <div class="col-sm-9">
+            <input id="numberPerPage" class="form-control" @bind="@_numberPerPage" required />
+        </div>
+    </div>
 
 
 
@@ -41,6 +48,7 @@
    
     private string _parentid = "-1";
     private string _title;
+    private string _numberPerPage = "10";
     private List<Page> _pages;
     
   //  protected Page _parent = null;
@@ -57,6 +65,7 @@
            
             _parentid = SettingService.GetSetting(settings, "ParentId", "-1");
             _title = SettingService.GetSetting(settings, "Title", string.Empty);
+            _numberPerPage = SettingService.GetSetting(settings, "NumberPerPage", "10");
         }
         catch (Exception ex)
         {
@@ -72,6 +81,7 @@
            
             SettingService.SetSetting(settings, "ParentId", _parentid);
             SettingService.SetSetting(settings, "Title", _title);
+            SettingService.SetSetting(settings, "NumberPerPage", _numberPerPage);
             await SettingService.UpdateModuleSettingsAsync(settings, ModuleState.ModuleId);
         }
         catch (Exception ex)

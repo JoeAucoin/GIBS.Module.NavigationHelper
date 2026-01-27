@@ -20,7 +20,7 @@
 
 @if (_pages != null)
 {
-    <Pager Items="@_pages.Where(item => !item.IsDeleted && item.ParentId == _parentid)">
+    <Pager Items="@_pages.Where(item => !item.IsDeleted && item.ParentId == _parentid)" PageSize="@_numberPerPage">
         <Row>
             <td><a href="/@context.Path" class="btn btn-outline-secondary" title="@(string.IsNullOrEmpty(context.Title) ? context.Name : context.Title)"><i class="@context.Icon"> </i>  @(string.IsNullOrEmpty(context.Title) ? context.Name : context.Title)</a></td>       
         </Row>
@@ -33,16 +33,17 @@
 @code {
     public override string RenderMode => RenderModes.Static;
 
-    public override List<Resource> Resources => new List<Resource>()
-    {
-        new Resource { ResourceType = ResourceType.Stylesheet, Url = ModulePath() + "Module.css" },
-        new Resource { ResourceType = ResourceType.Script, Url = ModulePath() + "Module.js" }
-    };
+    // public override List<Resource> Resources => new List<Resource>()
+    // {
+    //     new Resource { ResourceType = ResourceType.Stylesheet, Url = ModulePath() + "Module.css" },
+    //     new Resource { ResourceType = ResourceType.Script, Url = ModulePath() + "Module.js" }
+    // };
 
 //    List<NavigationHelper> _NavigationHelpers;
     private List<Page> _pages;
     private int _parentid = -1;
     private string _title;
+    private string _numberPerPage = "10";
 
 
     protected override async Task OnInitializedAsync()
@@ -53,6 +54,7 @@
             var settings = await SettingService.GetModuleSettingsAsync(ModuleState.ModuleId);
             _parentid = int.TryParse(SettingService.GetSetting(settings, "ParentId", "-1"), out var pId) ? pId : -1;
             _title = SettingService.GetSetting(settings, "Title", string.Empty);
+            _numberPerPage = SettingService.GetSetting(settings, "NumberPerPage", "10");
            
           //  _NavigationHelpers = await NavigationHelperService.GetNavigationHelpersAsync(ModuleState.ModuleId);
             _pages = await PageService.GetPagesAsync(PageState.Site.SiteId);
