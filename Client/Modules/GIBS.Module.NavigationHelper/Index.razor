@@ -18,16 +18,38 @@
 }
 
 
-@if (_pages != null)
+@if (_pages != null && _layout == "Pager")
 {
-    <Pager Items="@_pages.Where(item => !item.IsDeleted && item.ParentId == _parentid)" PageSize="@_numberPerPage">
+    <Pager Items="@_pages.Where(item => !item.IsDeleted && item.ParentId == _parentid)" PageSize="@_numberPerPage" >
         <Row>
             <td><a href="/@context.Path" class="btn btn-outline-secondary" title="@(string.IsNullOrEmpty(context.Title) ? context.Name : context.Title)"><i class="@context.Icon"> </i>  @(string.IsNullOrEmpty(context.Title) ? context.Name : context.Title)</a></td>       
         </Row>
     </Pager>
 }
 
+@if (_pages != null && _layout == "Freeflow")
+{
+    <div class="d-flex flex-wrap gap-3">
+    @foreach (var item in _pages.Where(item => !item.IsDeleted && item.ParentId == _parentid))
+    {
+            <span class="badge rounded-pill border border-primary text-primary p-2 px-4 fs-5">
+                <a href="/@item.Path" title="@(string.IsNullOrEmpty(item.Title) ? item.Name : item.Title)"><i class="@item.Icon"> </i>  @(string.IsNullOrEmpty(item.Title) ? item.Name : item.Title)</a>
+        </span>
+    }
+    </div>
+}
 
+@if (_pages != null && _layout == "FreeflowCentered")
+{
+    <div class="d-flex flex-wrap justify-content-center gap-3 pt-3 pb-3">
+        @foreach (var item in _pages.Where(item => !item.IsDeleted && item.ParentId == _parentid))
+        {
+            <span class="badge rounded-pill border border-primary text-primary p-2 px-4 fs-5">
+                <a href="/@item.Path" title="@(string.IsNullOrEmpty(item.Title) ? item.Name : item.Title)"><i class="@item.Icon"> </i>  @(string.IsNullOrEmpty(item.Title) ? item.Name : item.Title)</a>
+            </span>
+        }
+    </div>
+}
 
 
 @code {
@@ -44,6 +66,7 @@
     private int _parentid = -1;
     private string _title;
     private string _numberPerPage = "10";
+    private string _layout = "Pager";
 
 
     protected override async Task OnInitializedAsync()
@@ -55,6 +78,7 @@
             _parentid = int.TryParse(SettingService.GetSetting(settings, "ParentId", "-1"), out var pId) ? pId : -1;
             _title = SettingService.GetSetting(settings, "Title", string.Empty);
             _numberPerPage = SettingService.GetSetting(settings, "NumberPerPage", "10");
+            _layout = SettingService.GetSetting(settings, "Layout", "Pager");
            
           //  _NavigationHelpers = await NavigationHelperService.GetNavigationHelpersAsync(ModuleState.ModuleId);
             _pages = await PageService.GetPagesAsync(PageState.Site.SiteId);
