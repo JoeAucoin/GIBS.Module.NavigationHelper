@@ -12,14 +12,15 @@
 
 
 
-@if (_title != string.Empty)
-{
-    <h2>@_title</h2>
-}
+
 
 
 @if (_pages != null && _layout == "Pager")
 {
+    @if (_title != string.Empty)
+    {
+        <h2>@_title</h2>
+    }
     <Pager Items="@_pages.Where(item => !item.IsDeleted && item.ParentId == _parentid)" PageSize="@_numberPerPage" >
         <Row>
             <td><a href="/@context.Path" class="btn btn-outline-secondary" title="@(string.IsNullOrEmpty(context.Title) ? context.Name : context.Title)"><i class="@context.Icon"> </i>  @(string.IsNullOrEmpty(context.Title) ? context.Name : context.Title)</a></td>       
@@ -29,6 +30,10 @@
 
 @if (_pages != null && _layout == "Freeflow")
 {
+    @if (_title != string.Empty)
+    {
+        <h2>@_title</h2>
+    }
     <div class="d-flex flex-wrap gap-3">
     @foreach (var item in _pages.Where(item => !item.IsDeleted && item.ParentId == _parentid))
     {
@@ -41,6 +46,10 @@
 
 @if (_pages != null && _layout == "FreeflowCentered")
 {
+    @if (_title != string.Empty)
+    {
+        <h2 class="text-center">@_title</h2>
+    }
     <div class="d-flex flex-wrap justify-content-center gap-3 pt-3 pb-3">
         @foreach (var item in _pages.Where(item => !item.IsDeleted && item.ParentId == _parentid))
         {
