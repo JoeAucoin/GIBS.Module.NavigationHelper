@@ -9,9 +9,9 @@ namespace GIBS.Module.NavigationHelper
         {
             Name = "NavigationHelper",
             Description = "Website Navigation Helper",
-            Version = "10.0.1",
+            Version = "10.0.2",
             ServerManagerType = "GIBS.Module.NavigationHelper.Manager.NavigationHelperManager, GIBS.Module.NavigationHelper.Server.Oqtane",
-            ReleaseVersions = "1.0.0,1.0.1,10.0.1",
+            ReleaseVersions = "1.0.0,1.0.1,10.0.1,10.0.2",
             Dependencies = "GIBS.Module.NavigationHelper.Shared.Oqtane",
             PackageName = "GIBS.Module.NavigationHelper" 
         };
